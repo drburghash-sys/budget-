@@ -18,11 +18,15 @@ jobs:
       - run: |
           python -c "from pathlib import Path; Path('/tmp/app.js').write_text(Path('index.html').read_text().split('<script>')[1].split('</script>')[0])"
           node --check /tmp/app.js
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python -m http.server 8000 &
+          node smoke.cjs
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - run: mkdir -p public && cp index.html icon.svg public/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: public
       - uses: actions/deploy-pages@v4
         id: deployment
